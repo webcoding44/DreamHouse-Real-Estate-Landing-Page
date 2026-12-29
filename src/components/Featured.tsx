@@ -1,12 +1,12 @@
-import { useRef, useState } from "react";
-import { ArrowUpRight, Bath, BedDouble, Car, ChevronRight, Heart, MapPin, Ruler } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Bath, BedDouble, Car, ChevronRight, Heart, MapPin, Ruler, X } from "lucide-react";
 import { gsap } from "../lib/gsap";
 import { useReveal } from "../hooks/useReveal";
 import { properties, type Property } from "../data";
 import Button from "./Button";
 import { cn } from "../utils/cn";
 
-function PropertyCard({ p }: { p: Property }) {
+function PropertyCard({ p, onOpen }: { p: Property; onOpen: (p: Property) => void }) {
   const card = useRef<HTMLElement>(null);
   const heart = useRef<HTMLButtonElement>(null);
   const burst = useRef<HTMLSpanElement>(null);
@@ -61,9 +61,13 @@ function PropertyCard({ p }: { p: Property }) {
       ref={card}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
+      onClick={() => onOpen(p)}
+      onKeyDown={(event) => event.key === "Enter" && onOpen(p)}
+      role="button"
+      tabIndex={0}
       className="group cursor-pointer overflow-hidden rounded-2xl border border-white bg-white shadow-[0_14px_40px_-20px_rgba(15,40,100,0.35)] transition-shadow duration-500 will-change-transform hover:shadow-[0_40px_70px_-24px_rgba(15,40,100,0.5)]"
     >
-      <div className="relative h-[210px] overflow-hidden">
+      <div className="relative h-[250px] overflow-hidden sm:h-[270px] xl:h-[250px]">
         <img
           src={p.image}
           alt={p.title}
@@ -126,26 +130,100 @@ function PropertyCard({ p }: { p: Property }) {
 
 export default function Featured() {
   const root = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(4);
+  const [filter, setFilter] = useState("");
+  const [selected, setSelected] = useState<Property | null>(null);
   useReveal(root);
 
+  useEffect(() => {
+    const onSearch = (event: Event) => {
+      const detail = (event as CustomEvent).detail as { location?: string; count?: string };
+      const location = detail.location?.trim() || "";
+      setFilter(location);
+      setVisible(8);
+    };
+    window.addEventListener("dreamhouse-search", onSearch);
+    return () => window.removeEventListener("dreamhouse-search", onSearch);
+  }, []);
+
+  const filtered = filter
+    ? properties.filter((p) => `${p.location} ${p.title}`.toLowerCase().includes(filter.toLowerCase()))
+    : properties;
+  const shown = filtered.slice(0, visible);
+
   return (
-    <section ref={root} id="properties" className="relative mx-auto max-w-[1400px] px-4 pb-20 pt-16 sm:px-6 lg:px-8">
+    <section ref={root} id="properties" className="relative mx-auto max-w-[1500px] px-4 pb-24 pt-20 sm:px-6 lg:px-10">
       <div data-reveal className="text-center">
-        <h2 className="font-display text-[30px] font-semibold tracking-tight text-navy">Featured Properties</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">Handpicked luxury homes for you</p>
+        <h2 className="font-display text-[38px] font-semibold tracking-tight text-navy sm:text-[44px]">Featured Properties</h2>
+        <p className="mt-2 text-[14px] text-slate-500">Handpicked luxury homes for you</p>
       </div>
 
       <div data-stagger className="mt-9 grid gap-5 [perspective:1200px] sm:grid-cols-2 xl:grid-cols-4">
-        {properties.map((p) => (
-          <PropertyCard key={p.id} p={p} />
+        {shown.map((p) => (
+          <PropertyCard key={p.id} p={p} onOpen={setSelected} />
         ))}
       </div>
 
+      {filter && (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setFilter("")}
+            className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 shadow-sm transition-all hover:border-brand hover:text-brand"
+          >
+            {filtered.length} result{filtered.length === 1 ? "" : "s"} for "{filter}"
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       <div data-reveal className="mt-10 flex justify-center">
-        <Button variant="outline" className="px-8 py-3" icon={<ChevronRight className="h-4 w-4" />}>
-          View All Properties
+        <Button
+          variant="outline"
+          className="px-8 py-3"
+          icon={<ChevronRight className={`h-4 w-4 transition-transform ${visible >= 8 ? "rotate-90" : ""}`} />}
+          onClick={() => setVisible((v) => (v >= 8 ? 4 : 8))}
+        >
+          {visible >= 8 ? "Show Featured Only" : "View All Properties"}
         </Button>
       </div>
+
+      {selected && (
+        <div
+          className="fixed inset-0 z-[80] grid place-items-center bg-navy/55 p-4 backdrop-blur-md"
+          onMouseDown={(event) => event.target === event.currentTarget && setSelected(null)}
+        >
+          <div className="relative w-full max-w-[760px] overflow-hidden rounded-[24px] bg-white shadow-[0_40px_100px_-20px_rgba(11,27,63,.65)]">
+            <button
+              type="button"
+              aria-label="Close property details"
+              onClick={() => setSelected(null)}
+              className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white text-navy shadow-lg transition-transform hover:rotate-90"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div className="grid md:grid-cols-[1.15fr_1fr]">
+              <img src={selected.image} alt={selected.title} className="h-[260px] w-full object-cover md:h-full" />
+              <div className="p-7">
+                <div className="text-sm font-bold text-brand">{selected.price}</div>
+                <h3 className="mt-2 font-display text-3xl font-semibold text-navy">{selected.title}</h3>
+                <div className="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+                  <MapPin className="h-4 w-4" /> {selected.location}
+                </div>
+                <div className="mt-6 grid grid-cols-2 gap-3 text-sm text-slate-600">
+                  <span className="rounded-xl bg-slate-50 p-3"><b className="block text-navy">{selected.beds}</b> Bedrooms</span>
+                  <span className="rounded-xl bg-slate-50 p-3"><b className="block text-navy">{selected.baths}</b> Bathrooms</span>
+                  <span className="rounded-xl bg-slate-50 p-3"><b className="block text-navy">{selected.cars}</b> Cars</span>
+                  <span className="rounded-xl bg-slate-50 p-3"><b className="block text-navy">{selected.sqft}</b> Square feet</span>
+                </div>
+                <Button className="mt-6 w-full" onClick={() => { setSelected(null); document.querySelector("#cta")?.scrollIntoView({ behavior: "smooth" }); }}>
+                  Schedule a Visit
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

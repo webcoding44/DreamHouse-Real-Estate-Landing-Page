@@ -32,6 +32,11 @@ export default function SearchCard() {
     }
     const n = 24 + Math.floor(Math.random() * 180);
     setToast(`${n} properties found${location ? ` in "${location}"` : ""}`);
+    window.dispatchEvent(
+      new CustomEvent("dreamhouse-search", {
+        detail: { location, type, price, attr, count },
+      }),
+    );
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setToast(null), 3200);
     document.querySelector("#properties")?.scrollIntoView({ behavior: "smooth" });
@@ -39,8 +44,8 @@ export default function SearchCard() {
 
   return (
     <>
-      <div className="search-card relative rounded-[20px] border border-white/80 bg-white p-5 shadow-[0_30px_70px_-20px_rgba(15,40,100,0.45)] sm:p-6">
-        <h3 className="font-display text-[17px] font-semibold text-navy">Find Your Perfect Property</h3>
+      <div className="search-card relative rounded-[24px] border border-white/80 bg-white p-6 shadow-[0_36px_80px_-20px_rgba(15,40,100,0.48)] sm:p-7">
+        <h3 className="font-display text-[19px] font-semibold text-navy">Find Your Perfect Property</h3>
 
         <div className="mt-4 flex flex-col gap-3">
           <label className="sf block cursor-text rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 transition-all duration-300 focus-within:border-brand focus-within:shadow-[0_0_0_4px_rgba(47,107,242,0.12)] hover:border-brand/50">

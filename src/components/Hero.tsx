@@ -49,7 +49,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={root} id="top" className="relative min-h-[880px] overflow-hidden pb-28 lg:min-h-[860px]">
+    <section ref={root} id="top" className="relative min-h-[940px] overflow-hidden pb-32 lg:min-h-[920px]">
       {/* background */}
       <div className="hero-img-wrap absolute inset-x-0 -top-10 bottom-0">
         <img
@@ -62,9 +62,9 @@ export default function Hero() {
       <div className="absolute inset-0 bg-gradient-to-b from-sky-100/40 via-transparent to-[#f4f8fe]" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#f4f8fe] via-[#f4f8fe]/60 to-transparent" />
 
-      <div className="relative mx-auto grid max-w-[1400px] items-start gap-10 px-5 pt-36 sm:px-8 lg:grid-cols-[1.35fr_1fr] lg:pt-[188px] lg:px-14">
+      <div className="relative mx-auto grid max-w-[1500px] items-start gap-12 px-5 pt-40 sm:px-8 lg:grid-cols-[1.35fr_0.82fr] lg:pt-[210px] lg:px-16">
         <div className="hero-copy">
-          <h1 className="font-display text-[clamp(52px,7vw,96px)] font-extrabold leading-[0.96] tracking-[-0.035em] text-[#0a1735]">
+          <h1 className="font-display text-[clamp(58px,8.2vw,112px)] font-extrabold leading-[0.94] tracking-[-0.045em] text-[#0a1735]">
             {["Find Your", "Dream Home", "Today"].map((l) => (
               <span key={l} className="hero-line block overflow-hidden pb-[0.06em]">
                 <span className="block origin-left">{l}</span>

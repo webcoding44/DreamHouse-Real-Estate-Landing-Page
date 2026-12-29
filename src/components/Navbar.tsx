@@ -156,7 +156,7 @@ export default function Navbar() {
                 {it.label}
               </button>
             ))}
-            <Button className="mt-2 sm:hidden">Find Property</Button>
+            <Button className="mt-2 sm:hidden" onClick={() => document.querySelector("#properties")?.scrollIntoView({ behavior: "smooth" })}>Find Property</Button>
           </div>
         </div>
       </div>

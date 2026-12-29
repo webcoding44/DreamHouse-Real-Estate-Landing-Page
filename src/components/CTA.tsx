@@ -1,10 +1,13 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { CheckCircle2, X } from "lucide-react";
 import { gsap } from "../lib/gsap";
 import { useReveal } from "../hooks/useReveal";
 import Button from "./Button";
 
 export default function CTA() {
   const root = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState(false);
   useReveal(root);
 
   useLayoutEffect(() => {
@@ -58,11 +61,43 @@ export default function CTA() {
               Let us help you find the perfect place to call your own.
             </p>
           </div>
-          <Button variant="white" className="px-8 py-3 text-[13px] !text-brand md:mr-4">
+          <Button variant="white" className="px-8 py-3 text-[13px] !text-brand md:mr-4" onClick={() => { setSent(false); setOpen(true); }}>
             Get Started
           </Button>
         </div>
       </div>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[90] grid place-items-center bg-navy/55 p-4 backdrop-blur-md"
+          onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}
+        >
+          <div className="relative w-full max-w-[480px] rounded-[24px] bg-white p-7 shadow-[0_40px_100px_-20px_rgba(11,27,63,.65)]">
+            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-navy transition-transform hover:rotate-90">
+              <X className="h-4 w-4" />
+            </button>
+            {sent ? (
+              <div className="py-8 text-center">
+                <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500" />
+                <h3 className="mt-4 font-display text-2xl font-semibold text-navy">You're all set!</h3>
+                <p className="mt-2 text-sm text-slate-500">Our property advisor will contact you shortly.</p>
+                <Button className="mt-6" onClick={() => setOpen(false)}>Done</Button>
+              </div>
+            ) : (
+              <form onSubmit={(event) => { event.preventDefault(); setSent(true); }}>
+                <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">Free consultation</div>
+                <h3 className="mt-2 pr-10 font-display text-2xl font-semibold text-navy">Let's find your dream home</h3>
+                <div className="mt-5 grid gap-3">
+                  <input required placeholder="Full name" className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition-all focus:border-brand focus:ring-4 focus:ring-brand/10" />
+                  <input required type="email" placeholder="Email address" className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition-all focus:border-brand focus:ring-4 focus:ring-brand/10" />
+                  <input required type="tel" placeholder="Phone number" className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition-all focus:border-brand focus:ring-4 focus:ring-brand/10" />
+                </div>
+                <Button type="submit" className="mt-5 w-full py-3.5">Request a Call</Button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
